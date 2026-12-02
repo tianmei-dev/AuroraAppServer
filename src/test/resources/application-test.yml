@@ -25,6 +25,19 @@ management:
 aurora:
   auth:
     session-ttl: 2h
+  admin:
+    session-ttl: 2h
+    rate-limit-per-window: 20
+    rate-limit-window: 1m
+    apps:
+      calculator_vault:
+        username: cv_admin_test
+        password-hash: ${ADMIN_CV_TEST_PASSWORD_HASH:}
+        enabled: true
+      pet_translator:
+        username: pt_admin_test
+        password-hash: ${ADMIN_PT_TEST_PASSWORD_HASH:}
+        enabled: true
   wechat:
     apps:
       calculator_vault:
@@ -33,6 +46,9 @@ aurora:
       speaker_cleaner:
         app-id: wx_test_speaker
         app-secret: test-secret-speaker
+      pet_translator:
+        app-id: wx_test_pet_translator
+        app-secret: test-secret-pet-translator
   trial:
     hmac-secret: test-trial-hmac-secret-do-not-use-in-prod
     duration: 72h

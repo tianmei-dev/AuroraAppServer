@@ -69,11 +69,18 @@ aurora:
         username: ${ADMIN_CV_USERNAME:}
         password-hash: ${ADMIN_CV_PASSWORD_HASH:}
         enabled: ${ADMIN_CV_ENABLED:false}
+      pet_translator:
+        username: ${ADMIN_PT_USERNAME:}
+        password-hash: ${ADMIN_PT_PASSWORD_HASH:}
+        enabled: ${ADMIN_PT_ENABLED:false}
   wechat:
     apps:
       calculator_vault:
         app-id: ${WECHAT_APP_CALCULATOR_VAULT_APP_ID:}
         app-secret: ${WECHAT_APP_CALCULATOR_VAULT_APP_SECRET:}
+      pet_translator:
+        app-id: ${WECHAT_APP_PET_TRANSLATOR_APP_ID:}
+        app-secret: ${WECHAT_APP_PET_TRANSLATOR_APP_SECRET:}
   trial:
     hmac-secret: ${TRIAL_HMAC_SECRET:}
     duration: 72h

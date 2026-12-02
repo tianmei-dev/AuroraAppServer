@@ -13,15 +13,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 /**
- * Username/password admin login for configured apps only (CalculatorVault).
+ * Username/password admin login for apps listed under {@code aurora.admin.apps}.
  * Never creates WeChat users, membership grants, or payment orders.
  */
 @Service
 public class AdminLoginService {
 
     private static final Logger log = LoggerFactory.getLogger(AdminLoginService.class);
-    /** Product rule: admin unlock applies only to CalculatorVault. */
-    public static final String CALCULATOR_VAULT_APP_CODE = "calculator_vault";
 
     private final AppRegistryService appRegistryService;
     private final AuroraAuthProperties properties;
@@ -58,10 +56,8 @@ public class AdminLoginService {
         }
         String normalizedUser = username.trim();
         AppContext app = appRegistryService.requireActiveApp(appCodeHeader);
-        if (!CALCULATOR_VAULT_APP_CODE.equals(app.appCode())) {
-            throw new BusinessException(ApiErrorCode.FORBIDDEN, "Admin login is not available for this application");
-        }
 
+        // Only apps with an explicit, complete admin credentials entry may attempt login.
         AuroraAuthProperties.AdminCredentials credentials = properties.getAdmin().getApps().get(app.appCode());
         if (credentials == null || !credentials.isComplete()) {
             throw new BusinessException(ApiErrorCode.ADMIN_NOT_CONFIGURED);

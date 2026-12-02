@@ -102,7 +102,7 @@ class AdminLoginServiceTest {
     }
 
     @Test
-    void login_otherApp_forbidden() {
+    void login_appWithoutAdminConfig_notConfigured() {
         when(appRegistryService.requireActiveApp("speaker_cleaner"))
                 .thenReturn(new AppContext(2L, "speaker_cleaner", "Speaker", Platform.ANDROID,
                         "com.aurora.speakercleaner", AppStatus.ACTIVE));
@@ -110,11 +110,38 @@ class AdminLoginServiceTest {
         assertThatThrownBy(() -> service.login("speaker_cleaner", "cv_admin", "secret", "127.0.0.1"))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getErrorCode())
-                .isEqualTo(ApiErrorCode.FORBIDDEN);
+                .isEqualTo(ApiErrorCode.ADMIN_NOT_CONFIGURED);
+        verify(adminSessionService, never()).issueSession(anyLong(), anyString());
+    }
+
+    @Test
+    void login_petTranslator_whenConfigured_succeeds() {
+        AuroraAuthProperties.AdminCredentials pt = new AuroraAuthProperties.AdminCredentials();
+        pt.setUsername("pt_admin");
+        pt.setPasswordHash(passwordEncoder.encode("pt-secret"));
+        pt.setEnabled(true);
+        properties.getAdmin().getApps().put("pet_translator", pt);
+
+        when(appRegistryService.requireActiveApp("pet_translator")).thenReturn(ptApp());
+        AdminSessionEntity session = AdminSessionEntity.create(3L, "pt_admin", "hash", Instant.parse("2026-12-01T00:00:00Z"));
+        ReflectionTestUtils.setField(session, "id", 11L);
+        when(adminSessionService.issueSession(3L, "pt_admin"))
+                .thenReturn(new AdminSessionService.IssuedAdminSession("pt-tok", session));
+
+        AdminLoginService.LoginResult result = service.login("pet_translator", "pt_admin", "pt-secret", "127.0.0.1");
+
+        assertThat(result.accessToken()).isEqualTo("pt-tok");
+        assertThat(result.appCode()).isEqualTo("pet_translator");
+        verify(adminSessionService).issueSession(3L, "pt_admin");
     }
 
     private static AppContext cvApp() {
         return new AppContext(1L, "calculator_vault", "CV", Platform.ANDROID,
                 "com.aurora.calculatorvault", AppStatus.ACTIVE);
+    }
+
+    private static AppContext ptApp() {
+        return new AppContext(3L, "pet_translator", "PetTranslator", Platform.ANDROID,
+                "com.example.pettranslator", AppStatus.ACTIVE);
     }
 }
